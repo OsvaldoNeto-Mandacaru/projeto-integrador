@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Protótipo offline que analisa indícios de desinformação em notícias, sem afirmar se o conteúdo é verdadeiro ou falso.">
+  <title>Detector de Notícias Falsas | Análise de indícios</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="analisador.js" defer></script>
+  <script src="exemplos.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="pular-para-conteudo" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="topo">
+    <div class="topo-conteudo">
+      <div class="marca">
+        <span class="marca-icone" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3 4.5 6v5.2c0 4.4 3.1 8.1 7.5 9.8 4.4-1.7 7.5-5.4 7.5-9.8V6L12 3Z"></path>
+            <path d="M9.2 12.1l1.9 1.9 3.8-4.1"></path>
+          </svg>
+        </span>
+        <div>
+          <h1>Detector de Notícias Falsas</h1>
+          <p>Análise de indícios de desinformação em textos jornalísticos</p>
+        </div>
+      </div>
+      <span class="selo-projeto">Projeto Integrador 2026</span>
+    </div>
+  </header>
+
+  <main id="conteudo" class="conteudo">
+    <section class="faixa-aviso" aria-label="Aviso importante">
+      <strong>Importante:</strong> esta ferramenta faz uma <strong>análise de indícios</strong>. Ela não prova que uma notícia é falsa ou verdadeira. O resultado deve ser usado como ponto de partida para a checagem.
+    </section>
+
+    <section class="introducao">
+      <div>
+        <span class="rotulo">Como funciona</span>
+        <h2>Cole o título e o texto. Veja os sinais de alerta.</h2>
+        <p>
+          O analisador procura recursos comuns em conteúdos de desinformação, como título em caixa alta,
+          exclamações em excesso, pedidos para compartilhar, falta de fonte, ausência de autor ou data,
+          linguagem absoluta e números sem origem. Tudo é processado no seu computador, sem enviar dados para a internet.
+        </p>
+      </div>
+      <div class="introducao-destaque" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="54" height="54" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="27" cy="27" r="16"></circle>
+          <path d="m39 39 12 12"></path>
+          <path d="M20 27h14"></path>
+          <path d="M27 20v14"></path>
+        </svg>
+        <span>12 verificações<br>automáticas</span>
+      </div>
+    </section>
+
+    <div class="grade">
+      <section class="cartao cartao-entrada" aria-labelledby="titulo-entrada">
+        <div class="cartao-cabecalho">
+          <div>
+            <span class="rotulo">Entrada</span>
+            <h2 id="titulo-entrada">Texto para analisar</h2>
+          </div>
+          <span class="contador" id="contador-palavras">0 palavras</span>
+        </div>
+
+        <div class="exemplos" aria-label="Exemplos prontos para demonstração">
+          <span class="exemplos-rotulo">Testar com exemplo:</span>
+          <button class="botao-exemplo" type="button" data-exemplo="0">Notícia suspeita</button>
+          <button class="botao-exemplo" type="button" data-exemplo="1">Notícia confiável</button>
+          <button class="botao-exemplo" type="button" data-exemplo="2">Caso intermediário</button>
+        </div>
+
+        <form id="formulario-analise" novalidate>
+          <div class="campo">
+            <label for="titulo-noticia">Título da notícia</label>
+            <input
+              type="text"
+              id="titulo-noticia"
+              name="titulo"
+              placeholder="Ex.: URGENTE!!! Você não vai acreditar no que descobriram"
+              autocomplete="off"
+            >
+          </div>
+
+          <div class="campo">
+            <label for="texto-noticia">Texto da notícia</label>
+            <textarea
+              id="texto-noticia"
+              name="texto"
+              rows="11"
+              placeholder="Cole aqui o corpo da notícia, incluindo fonte, autor, data e citações, se existirem."
+            ></textarea>
+            <div class="campo-rodape">
+              <span id="contador-caracteres">0 caracteres</span>
+              <span>Atalho: Ctrl + Enter</span>
+            </div>
+          </div>
+
+          <p class="mensagem-erro" id="mensagem-erro" role="alert" hidden></p>
+
+          <div class="acoes">
+            <button class="botao botao-principal" type="submit" id="botao-analisar">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m20 20-4-4"></path>
+              </svg>
+              Analisar indícios
+            </button>
+            <button class="botao botao-secundario" type="button" id="botao-limpar">
+              Limpar
+            </button>
+          </div>
+        </form>
+
+        <p class="nota-privacidade">
+          Nenhum texto é enviado para servidores. O sistema funciona apenas com arquivos locais.
+        </p>
+      </section>
+
+      <aside class="cartao cartao-resultado" aria-labelledby="titulo-resultado">
+        <div class="cartao-cabecalho">
+          <div>
+            <span class="rotulo">Saída</span>
+            <h2 id="titulo-resultado">Resultado da análise</h2>
+          </div>
+          <span class="selo-offline">100% offline</span>
+        </div>
+
+        <div id="estado-vazio" class="estado-vazio">
+          <div class="estado-vazio-icone" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M32 7 9 17v13c0 11.5 9.2 23.7 23 27 13.8-3.3 23-15.5 23-27V17L32 7Z"></path>
+              <path d="M22 32h20"></path>
+              <path d="M32 22v20"></path>
+            </svg>
+          </div>
+          <h3>Pronto para analisar</h3>
+          <p>Preencha o título e o texto ou escolha um exemplo acima. A pontuação de confiabilidade aparece aqui.</p>
+          <ul class="estado-vazio-lista">
+            <li>Pontuação de 0 a 100</li>
+            <li>Classificação em três níveis</li>
+            <li>Sinais explicados um a um</li>
+            <li>Trechos suspeitos destacados</li>
+          </ul>
+        </div>
+
+        <div id="painel-resultado" class="painel-resultado" hidden aria-live="polite">
+          <div class="resultado-topo">
+            <div class="medidor" id="medidor" role="img" aria-label="Pontuação de confiabilidade">
+              <div class="medidor-interno">
+                <strong id="pontuacao">--</strong>
+                <span>de 100</span>
+              </div>
+            </div>
+            <div class="resultado-resumo">
+              <span class="selo-risco" id="classificacao">--</span>
+              <p id="resumo-classificacao"></p>
+              <p class="resultado-penalidade" id="penalidade"></p>
+            </div>
+          </div>
+
+          <div class="estatisticas" id="estatisticas" aria-label="Estatísticas do texto"></div>
+
+          <div id="observacoes" class="observacoes" hidden></div>
+
+          <section class="bloco-resultado" aria-labelledby="titulo-sinais">
+            <div class="bloco-cabecalho">
+              <h3 id="titulo-sinais">Sinais encontrados</h3>
+              <span id="total-sinais"></span>
+            </div>
+            <div id="lista-sinais" class="lista-sinais"></div>
+          </section>
+
+          <section class="bloco-resultado" aria-labelledby="titulo-destaques">
+            <div class="bloco-cabecalho">
+              <h3 id="titulo-destaques">Trechos destacados</h3>
+              <span class="legenda-marcas">Passe o mouse para ver o motivo</span>
+            </div>
+            <div class="texto-analisado">
+              <h4>Título</h4>
+              <p id="texto-titulo-destacado" class="texto-destacado"></p>
+              <h4>Corpo do texto</h4>
+              <p id="texto-corpo-destacado" class="texto-destacado"></p>
+            </div>
+            <div class="legenda-cores" aria-label="Legenda das cores">
+              <span><i class="cor cor-sensacional"></i> Apelo / sensacionalismo</span>
+              <span><i class="cor cor-absoluto"></i> Linguagem absoluta</span>
+              <span><i class="cor cor-numero"></i> Número sem fonte</span>
+              <span><i class="cor cor-compartilhamento"></i> Pedido de compartilhamento</span>
+              <span><i class="cor cor-fonte-anonima"></i> Fonte vaga</span>
+            </div>
+          </section>
+
+          <section class="bloco-resultado proximos-passos" aria-labelledby="titulo-passos">
+            <h3 id="titulo-passos">O que fazer agora</h3>
+            <ol>
+              <li>Procure a <strong>fonte original</strong> e confira se o fato foi publicado por um veículo ou órgão identificável.</li>
+              <li>Busque a mesma informação em <strong>outros veículos</strong> e compare datas, nomes e números.</li>
+              <li>Consulte uma <strong>agência de checagem</strong> antes de compartilhar.</li>
+            </ol>
+            <div class="links-checagem">
+              <a href="https://lupa.uol.com.br" target="_blank" rel="noopener noreferrer">Agência Lupa</a>
+              <a href="https://www.aosfatos.org" target="_blank" rel="noopener noreferrer">Aos Fatos</a>
+              <a href="https://projetocomprova.com.br" target="_blank" rel="noopener noreferrer">Projeto Comprova</a>
+            </div>
+          </section>
+
+          <div class="aviso-resultado">
+            <strong>Lembrete:</strong> a pontuação é uma estimativa baseada em regras. Um texto com poucos sinais pode ser falso, e um texto com muitos sinais pode conter informação verdadeira. A checagem humana é indispensável.
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <section class="secao-transparencia">
+      <div>
+        <span class="rotulo">Transparência</span>
+        <h2>O que o programa analisa</h2>
+        <p>
+          A ferramenta não “adivinha” a verdade. Ela compara o texto com uma lista de características observáveis
+          e mostra exatamente quais encontrou. Você pode discordar da lista e procurar a fonte original.
+        </p>
+      </div>
+      <div class="mini-cartoes">
+        <article>
+          <strong>12</strong>
+          <span>tipos de sinais verificados</span>
+        </article>
+        <article>
+          <strong>0</strong>
+          <span>dados enviados para a internet</span>
+        </article>
+        <article>
+          <strong>3</strong>
+          <span>níveis de classificação</span>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="rodape-conteudo">
+      <p><strong>Detector de Notícias Falsas</strong> — protótipo educacional do Projeto Integrador 2026.</p>
+      <p>Análise de indícios, não veredito. Desenvolvido com HTML, CSS e JavaScript, sem servidor e sem webcam.</p>
+    </div>
+  </footer>
+</body>
+</html>
